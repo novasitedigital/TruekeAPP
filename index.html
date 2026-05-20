@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TruekeApp — Compra, venta y trueque escolar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --blue: #1756A9;
+  --blue-light: #E8F0FB;
+  --blue-dark: #0D3D7A;
+  --green: #27A060;
+  --green-light: #E8F7EF;
+  --amber: #E08B1A;
+  --amber-light: #FEF3E2;
+  --red: #D93025;
+  --red-light: #FDECEA;
+  --gray-50: #F8F9FA;
+  --gray-100: #F1F3F5;
+  --gray-200: #E9ECEF;
+  --gray-300: #DEE2E6;
+  --gray-500: #ADB5BD;
+  --gray-700: #495057;
+  --gray-900: #212529;
+  --white: #FFFFFF;
+  --font-main: 'Nunito', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.14);
+  --nav-h: 60px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-main);background:#F0F4FA;color:var(--gray-900);min-height:100vh;overflow-x:hidden}
+button{font-family:var(--font-main);cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:var(--font-main);outline:none}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+
+/* ── PHONE FRAME ── */
+.app-wrap{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 16px;gap:24px;flex-wrap:wrap}
+.phone-frame{width:390px;min-height:700px;background:var(--white);border-radius:40px;box-shadow:var(--shadow-lg),0 0 0 8px #1a1a2e,0 0 0 10px #2d2d4a;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.admin-frame{width:480px;min-height:700px;background:var(--white);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--blue);padding:14px 16px 12px;flex-shrink:0}
+.topbar-inner{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-family:var(--font-display);font-size:18px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.topbar-logo span{color:#7EC8F5}
+.topbar-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:1px}
+.topbar-back{background:rgba(255,255,255,.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:700;color:#fff;flex:1}
+.topbar-actions{display:flex;gap:8px;margin-left:auto}
+.topbar-icon{background:rgba(255,255,255,.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+
+/* ── SCROLL CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:14px 14px 80px;scrollbar-width:thin}
+
+/* ── BOTTOM NAV ── */
+.navbar{position:sticky;bottom:0;display:flex;background:var(--white);border-top:1px solid var(--gray-200);height:var(--nav-h);flex-shrink:0}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;color:var(--gray-500);font-family:var(--font-main);font-size:10px;font-weight:600;cursor:pointer;transition:color .2s;position:relative}
+.nav-btn.active{color:var(--blue)}
+.nav-btn i{font-size:20px}
+.nav-btn .dot{position:absolute;top:8px;right:22px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid #fff}
+
+/* ── FORM ELEMENTS ── */
+.form-section{margin-bottom:18px}
+.form-label{font-size:12px;font-weight:700;color:var(--gray-700);margin-bottom:5px;display:block;letter-spacing:.2px;text-transform:uppercase}
+.form-input{width:100%;padding:11px 13px;font-size:14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--gray-50);color:var(--gray-900);transition:border-color .2s}
+.form-input:focus{border-color:var(--blue);background:#fff}
+.form-select{width:100%;padding:11px 13px;font-size:14px;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);background:var(--gray-50);color:var(--gray-900);appearance:none;transition:border-color .2s}
+.form-select:focus{border-color:var(--blue);background:#fff}
+
+/* ── BUTTONS ── */
+.btn{padding:12px 20px;border-radius:var(--radius-md);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-secondary:hover{background:var(--blue-light)}
+.btn-green{background:var(--green);color:#fff}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:var(--radius-sm);font-weight:700;cursor:pointer;transition:all .2s}
+.btn-sm-blue{background:var(--blue);color:#fff}
+.btn-sm-green{background:var(--green);color:#fff}
+.btn-sm-red{background:var(--red);color:#fff}
+.btn-sm-ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.2px}
+.badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+.badge-green{background:var(--green-light);color:#1a6b40}
+.badge-amber{background:var(--amber-light);color:#8a5200}
+.badge-red{background:var(--red-light);color:#8B1A12}
+.badge-gray{background:var(--gray-100);color:var(--gray-700)}
+
+/* ── CARDS ── */
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:13px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+.card-flat{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-md);padding:13px;margin-bottom:10px}
+
+/* ── CHIPS / FILTERS ── */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.chip{font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--gray-200);cursor:pointer;color:var(--gray-700);background:var(--white);transition:all .2s;white-space:nowrap}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* ── SECTION TITLES ── */
+.section-title{font-size:13px;font-weight:800;color:var(--gray-700);margin-bottom:10px;letter-spacing:.3px;text-transform:uppercase}
+
+/* ── ALERTS ── */
+.alert{border-radius:var(--radius-sm);padding:9px 12px;font-size:12px;font-weight:600;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.alert i{font-size:14px;flex-shrink:0;margin-top:1px}
+.alert-blue{background:var(--blue-light);color:var(--blue-dark)}
+.alert-green{background:var(--green-light);color:#1a6b40}
+.alert-amber{background:var(--amber-light);color:#8a5200}
+.alert-red{background:var(--red-light);color:#8B1A12}
+
+/* ── DIVIDER ── */
+.divider{height:1px;background:var(--gray-200);margin:12px 0}
+
+/* ── UPLOAD BOX ── */
+.upload-box{border:2px dashed var(--gray-300);border-radius:var(--radius-md);padding:20px;text-align:center;color:var(--gray-500);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;margin-bottom:12px;background:var(--gray-50)}
+.upload-box:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light)}
+.upload-box i{font-size:28px;display:block;margin-bottom:6px}
+
+/* ── PRODUCT GRID ── */
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.product-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-md);overflow:hidden;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-sm)}
+.product-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.product-img{height:90px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.product-body{padding:8px 10px}
+.product-name{font-size:12px;font-weight:700;color:var(--gray-900);margin-bottom:4px;line-height:1.3}
+.product-meta{font-size:11px;color:var(--gray-500)}
+
+/* ── CHAT ── */
+.chat-messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;align-items:flex-end;gap:7px}
+.chat-msg.me{flex-direction:row-reverse}
+.chat-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.bubble{max-width:210px;padding:9px 12px;border-radius:16px;font-size:13px;line-height:1.4}
+.bubble.other{background:var(--gray-100);color:var(--gray-900);border-bottom-left-radius:4px}
+.bubble.me{background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.chat-bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--gray-200);background:var(--white);align-items:center}
+.chat-bar input{flex:1;padding:9px 14px;font-size:13px;border:1.5px solid var(--gray-200);border-radius:20px;background:var(--gray-50)}
+.chat-bar input:focus{border-color:var(--blue);background:#fff}
+.send-btn{background:var(--blue);color:#fff;border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:background .2s;flex-shrink:0}
+.send-btn:hover{background:var(--blue-dark)}
+.msg-counter{text-align:center;font-size:11px;color:var(--gray-500);font-weight:700;padding:4px 0}
+
+/* ── GROUP ROWS ── */
+.group-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--gray-100);cursor:pointer;transition:background .15s}
+.group-row:last-child{border:none}
+.group-row:hover{background:var(--gray-50);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:var(--radius-sm)}
+.group-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.group-info{flex:1;min-width:0}
+.group-name{font-size:13px;font-weight:700;color:var(--gray-900)}
+.group-last{font-size:11px;color:var(--gray-500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── TABS ── */
+.tabs{display:flex;border-bottom:2px solid var(--gray-200);margin-bottom:13px}
+.tab{flex:1;padding:9px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;color:var(--gray-500);border-bottom:2px solid transparent;margin-bottom:-2px;letter-spacing:.2px;transition:color .2s}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* ── AVATAR ── */
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-card{background:var(--gray-50);border-radius:var(--radius-md);padding:12px;text-align:center}
+.stat-n{font-size:26px;font-weight:800;color:var(--gray-900);font-family:var(--font-display)}
+.stat-l{font-size:11px;color:var(--gray-500);font-weight:600;margin-top:2px;letter-spacing:.2px}
+
+/* ── LOGIN / REGISTER HEADER ── */
+.auth-header{background:var(--blue);padding:32px 20px 24px;text-align:center}
+.auth-logo{font-family:var(--font-display);font-size:28px;font-weight:700;color:#fff;letter-spacing:-.5px}
+.auth-logo span{color:#7EC8F5}
+.auth-tagline{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
+
+/* ── ADMIN TOPBAR ── */
+.admin-top{background:#1a1a2e;padding:14px 18px;display:flex;align-items:center;gap:10px}
+.admin-top-logo{font-family:var(--font-display);font-size:15px;font-weight:700;color:#fff}
+.admin-top-sub{font-size:11px;color:rgba(255,255,255,.5);margin-left:auto}
+
+/* ── PASSWORD INPUT ── */
+.input-wrap{position:relative}
+.input-wrap input{padding-right:40px}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray-500);cursor:pointer;font-size:14px;padding:0}
+
+/* ── STEP INDICATOR ── */
+.steps{display:flex;gap:6px;margin-bottom:18px}
+.step{flex:1;height:4px;border-radius:2px;background:var(--gray-200);transition:background .3s}
+.step.done{background:var(--blue)}
+
+/* ── SCROLL BEHAVIOR ── */
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:2px}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:2px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.screen.active{animation:fadeSlideUp .25s ease}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.loading{animation:pulse 1.2s infinite}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .app-wrap{padding:0;gap:0}
+  .phone-frame{border-radius:0;box-shadow:none;width:100%;min-height:100vh}
+  .admin-frame{width:100%;border-radius:0}
+}
+
+/* ── FIREBASE STATUS ── */
+.firebase-badge{position:fixed;bottom:12px;right:12px;background:#fff;border:1px solid var(--gray-200);border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;box-shadow:var(--shadow-sm);z-index:999}
+.firebase-dot{width:7px;height:7px;border-radius:50%}
+
+/* ── USER LIST ITEM (admin) ── */
+.user-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.user-item:last-child{border:none}
+.user-actions{display:flex;gap:5px;flex-shrink:0}
+
+/* ── PRODUCT DETAIL IMAGE ── */
+.detail-img{height:160px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:64px;margin-bottom:14px}
+
+/* ── PUBLISH CATEGORY GRID ── */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}
+.cat-btn{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:var(--radius-md);padding:10px 6px;text-align:center;cursor:pointer;transition:all .2s;font-size:11px;font-weight:700;color:var(--gray-700)}
+.cat-btn.sel{border-color:var(--blue);background:var(--blue-light);color:var(--blue-dark)}
+.cat-btn .cat-icon{font-size:22px;display:block;margin-bottom:4px}
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:100}
+.modal-sheet{background:#fff;border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:20px;width:100%;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="app-wrap">
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- PHONE: USER APP                                        -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="phone-frame" id="userApp">
+
+  <!-- ── LOGIN ── -->
+  <div class="screen active" id="s-login">
+    <div class="auth-header">
+      <div class="auth-logo">Trueke<span>App</span></div>
+      <div class="auth-tagline">Compra, venta y trueque escolar</div>
+    </div>
+    <div class="content" style="padding-bottom:20px">
+      <div style="margin-bottom:18px;margin-top:4px">
+        <p style="font-size:20px;font-weight:800;color:var(--gray-900)">¡Bienvenido! 👋</p>
+        <p style="font-size:13px;color:var(--gray-500);margin-top:2px">Inicia sesión con tu cuenta UVM</p>
+      </div>
+      <div class="form-section">
+        <label class="form-label">Correo</label>
+        <input class="form-input" type="email" id="login-email" placeholder="tu@uvm.edu.mx">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Contraseña</label>
+        <div class="input-wrap">
+          <input class="form-input" type="password" id="login-pw" placeholder="••••••••">
+          <button class="pw-toggle" onclick="togglePw('login-pw',this)"><i class="fa-regular fa-eye"></i></button>
+        </div>
+      </div>
+      <div id="login-error" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="login-err-msg"></span></div>
+      <button class="btn btn-primary" id="login-btn" onclick="loginUser()"><i class="fa-solid fa-arrow-right-to-bracket"></i> Iniciar sesión</button>
+      <button class="btn btn-secondary" style="margin-top:10px" onclick="go('s-register')"><i class="fa-solid fa-user-plus"></i> Crear cuenta nueva</button>
+      <button class="btn btn-secondary" style="margin-top:10px;border-color:var(--gray-300);color:var(--gray-700)" onclick="demoLogin()"><i class="fa-solid fa-play"></i> Demo rápida (sin cuenta)</button>
+    </div>
+  </div>
+
+  <!-- ── REGISTER ── -->
+  <div class="screen" id="s-register">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-login')"><i class="fa-solid fa-arrow-left"></i></button>
+        <div><p class="topbar-title">Crear cuenta</p><p class="topbar-sub">Registro de estudiante UVM</p></div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="steps" id="reg-steps">
+        <div class="step done" id="step-1"></div>
+        <div class="step" id="step-2"></div>
+        <div class="step" id="step-3"></div>
+      </div>
+
+      <!-- Step 1: Account -->
+      <div id="reg-step1">
+        <p class="section-title">Datos de acceso</p>
+        <div class="form-section">
+          <label class="form-label">Nombre de usuario</label>
+          <input class="form-input" id="reg-user" placeholder="ej. giselle_trueke" oninput="checkUsername(this)">
+          <p id="user-hint" style="font-size:11px;margin-top:3px;color:var(--gray-500)">Solo letras, números y _</p>
+        </div>
+        <div class="form-section">
+          <label class="form-label">Correo UVM</label>
+          <input class="form-input" type="email" id="reg-email" placeholder="nombre@uvm.edu.mx">
+        </div>
+        <div class="form-section">
+          <label class="form-label">Contraseña</label>
+          <div class="input-wrap">
+            <input class="form-input" type="password" id="reg-pw" placeholder="Mínimo 6 caracteres">
+            <button class="pw-toggle" onclick="togglePw('reg-pw',this)"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-section">
+          <label class="form-label">Confirmar contraseña</label>
+          <input class="form-input" type="password" id="reg-pw2" placeholder="Repite la contraseña">
+        </div>
+        <div id="reg-err1" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="reg-err1-msg"></span></div>
+        <button class="btn btn-primary" onclick="regStep1()">Siguiente <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+
+      <!-- Step 2: School info -->
+      <div id="reg-step2" style="display:none">
+        <p class="section-title">Datos escolares</p>
+        <div class="form-section">
+          <label class="form-label">Campus UVM</label>
+          <select class="form-select" id="reg-campus">
+            <option value="">-- Selecciona campus --</option>
+            <option>Zapopan</option><option>GDL Sur</option><option>GDL Norte</option>
+            <option>Tlaquepaque</option><option>Tonalá</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label class="form-label">Modalidad</label>
+          <select class="form-select" id="reg-modalidad" onchange="updateCiclos()">
+            <option value="">-- Selecciona --</option>
+            <option value="semestral">Semestral (6 semestres)</option>
+            <option value="cuatrimestral">Cuatrimestral</option>
+            <option value="bimestral">Bimestral</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label class="form-label">Ciclo actual</label>
+          <select class="form-select" id="reg-ciclo">
+            <option value="">-- Primero elige modalidad --</option>
+          </select>
+        </div>
+        <div class="form-section">
+          <label class="form-label">¿Eres mayor de edad?</label>
+          <select class="form-select" id="reg-edad">
+            <option value="mayor">Sí, soy mayor de 18 años</option>
+            <option value="menor">No, soy menor de 18 años</option>
+          </select>
+        </div>
+        <div id="reg-err2" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="reg-err2-msg"></span></div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-secondary" style="flex:.4" onclick="showStep(1)"><i class="fa-solid fa-arrow-left"></i></button>
+          <button class="btn btn-primary" style="flex:1" onclick="regStep2()">Siguiente <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Credential -->
+      <div id="reg-step3" style="display:none">
+        <p class="section-title">Verificación UVM</p>
+        <div class="alert alert-blue"><i class="fa-solid fa-shield-halved"></i>Tu credencial se usará para verificar que eres estudiante UVM. Solo la verá el equipo de TruekeApp.</div>
+        <div class="upload-box" onclick="triggerUpload()">
+          <i class="fa-solid fa-id-card"></i>
+          <span id="upload-label">Foto de credencial UVM</span>
+          <p style="font-size:11px;color:var(--gray-500);margin-top:4px">JPG o PNG · Máx. 5MB</p>
+        </div>
+        <input type="file" id="cred-file" accept="image/*" style="display:none" onchange="handleCredUpload(event)">
+        <div id="cred-preview" style="display:none;margin-bottom:12px">
+          <img id="cred-img" style="border-radius:var(--radius-md);width:100%;height:140px;object-fit:cover;border:1.5px solid var(--gray-200)">
+          <p style="font-size:11px;color:var(--green);font-weight:700;margin-top:5px"><i class="fa-solid fa-check"></i> Imagen cargada</p>
+        </div>
+        <div id="reg-err3" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="reg-err3-msg"></span></div>
+        <div id="reg-success" class="alert alert-green" style="display:none"><i class="fa-solid fa-check-circle"></i>¡Cuenta creada! Pendiente de verificación por el equipo TruekeApp.</div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-secondary" style="flex:.4" onclick="showStep(2)"><i class="fa-solid fa-arrow-left"></i></button>
+          <button class="btn btn-primary" style="flex:1" id="reg-final-btn" onclick="registerUser()"><i class="fa-solid fa-user-check"></i> Crear cuenta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HOME ── -->
+  <div class="screen" id="s-home">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div style="flex:1">
+          <div class="topbar-logo">Trueke<span>App</span></div>
+          <div class="topbar-sub" id="home-campus-label">Campus · Ciclo</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-icon" onclick="go('s-search')" aria-label="Buscar"><i class="fa-solid fa-search"></i></button>
+          <button class="topbar-icon" onclick="go('s-chats')" aria-label="Notificaciones"><i class="fa-solid fa-bell"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="filter-row" id="home-filters">
+        <span class="chip active" onclick="filterHome(this,'all')">Todo</span>
+        <span class="chip" onclick="filterHome(this,'trueke')">🔄 Trueque</span>
+        <span class="chip" onclick="filterHome(this,'venta')">💰 Venta</span>
+        <span class="chip" onclick="filterHome(this,'libros')">📚 Libros</span>
+        <span class="chip" onclick="filterHome(this,'gadgets')">💻 Gadgets</span>
+        <span class="chip" onclick="filterHome(this,'ropa')">👕 Ropa</span>
+      </div>
+      <p class="section-title">Publicaciones recientes</p>
+      <div class="product-grid" id="products-grid">
+        <!-- Filled by JS -->
+      </div>
+      <div class="alert alert-blue" style="margin-top:4px" id="plan-notice">
+        <i class="fa-solid fa-info-circle"></i>
+        <span>Plan gratuito: máx. <b>4 publicaciones</b> y <b>10 mensajes</b> por chat. <a onclick="go('s-profile')" style="color:var(--blue-dark);text-decoration:underline;cursor:pointer">Ver Premium →</a></span>
+      </div>
+    </div>
+    <div class="navbar">
+      <button class="nav-btn active" onclick="go('s-home')"><i class="fa-solid fa-house"></i>Inicio</button>
+      <button class="nav-btn" onclick="go('s-groups')"><i class="fa-solid fa-users"></i>Grupos</button>
+      <button class="nav-btn" onclick="go('s-publish')"><i class="fa-solid fa-plus"></i>Publicar</button>
+      <button class="nav-btn" onclick="go('s-chats')"><i class="fa-solid fa-comment-dots"></i>Chats<div class="dot"></div></button>
+      <button class="nav-btn" onclick="go('s-profile')"><i class="fa-solid fa-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ── PRODUCT DETAIL ── -->
+  <div class="screen" id="s-product">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <p class="topbar-title" id="detail-title">Detalle</p>
+        <div class="topbar-actions">
+          <button class="topbar-icon" onclick="shareProduct()" aria-label="Compartir"><i class="fa-solid fa-share-nodes"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="detail-img" id="detail-img" style="background:var(--blue-light)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">
+        <p style="font-size:17px;font-weight:800;color:var(--gray-900);flex:1" id="detail-name"></p>
+        <span class="badge" id="detail-badge" style="margin-left:8px;margin-top:2px"></span>
+      </div>
+      <p style="font-size:13px;color:var(--gray-500);margin-bottom:10px;line-height:1.5" id="detail-desc"></p>
+      <div style="display:flex;gap:6px;margin-bottom:14px" id="detail-tags"></div>
+      <div class="card" id="detail-seller">
+        <!-- filled by JS -->
+      </div>
+      <button class="btn btn-primary" onclick="go('s-chat')"><i class="fa-solid fa-comment"></i> Enviar mensaje (10 gratis)</button>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+    </div>
+  </div>
+
+  <!-- ── PUBLISH ── -->
+  <div class="screen" id="s-publish">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <p class="topbar-title">Nueva publicación</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="alert alert-blue"><i class="fa-solid fa-info-circle"></i><span id="pub-plan-msg">Plan gratuito: <b>1 de 4</b> publicaciones usadas</span></div>
+      <div class="upload-box" onclick="document.getElementById('pub-img').click()">
+        <i class="fa-solid fa-camera"></i>
+        <span id="pub-img-label">Agregar fotos del artículo</span>
+        <p style="font-size:11px;color:var(--gray-500);margin-top:3px">Hasta 3 fotos · JPG / PNG</p>
+      </div>
+      <input type="file" id="pub-img" accept="image/*" style="display:none" onchange="handlePubImg(event)">
+
+      <p class="section-title">Categoría</p>
+      <div class="cat-grid" id="pub-cats">
+        <div class="cat-btn sel" onclick="selCat(this,'libros')"><span class="cat-icon">📚</span>Libros</div>
+        <div class="cat-btn" onclick="selCat(this,'ropa')"><span class="cat-icon">👕</span>Ropa</div>
+        <div class="cat-btn" onclick="selCat(this,'gadgets')"><span class="cat-icon">💻</span>Gadgets</div>
+        <div class="cat-btn" onclick="selCat(this,'utiles')"><span class="cat-icon">🎒</span>Útiles</div>
+        <div class="cat-btn" onclick="selCat(this,'juegos')"><span class="cat-icon">🎮</span>Juegos</div>
+        <div class="cat-btn" onclick="selCat(this,'otro')"><span class="cat-icon">📦</span>Otro</div>
+      </div>
+
+      <div class="form-section">
+        <label class="form-label">Nombre del artículo</label>
+        <input class="form-input" id="pub-name" placeholder="ej. Libro de Cálculo I">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-input" id="pub-desc" rows="2" placeholder="Estado, detalles importantes..." style="resize:none"></textarea>
+      </div>
+      <div class="form-section">
+        <label class="form-label">Modalidad</label>
+        <select class="form-select" id="pub-mode" onchange="togglePrice()">
+          <option value="trueke">🔄 Trueque</option>
+          <option value="venta">💰 Venta</option>
+          <option value="ambas">🔄💰 Ambas</option>
+        </select>
+      </div>
+      <div class="form-section" id="price-field" style="display:none">
+        <label class="form-label">Precio</label>
+        <input class="form-input" type="number" id="pub-price" placeholder="$0.00 MXN">
+      </div>
+      <div class="form-section" id="cambio-field">
+        <label class="form-label">¿Qué buscas a cambio?</label>
+        <input class="form-input" id="pub-cambio" placeholder="ej. mochila, audífonos...">
+      </div>
+      <div class="form-section">
+        <label class="form-label">Estado del artículo</label>
+        <select class="form-select" id="pub-estado">
+          <option>Como nuevo</option><option>Buen estado</option><option>Uso normal</option>
+        </select>
+      </div>
+      <div id="pub-err" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="pub-err-msg"></span></div>
+      <div id="pub-ok" class="alert alert-green" style="display:none"><i class="fa-solid fa-check-circle"></i>¡Artículo publicado con éxito!</div>
+      <button class="btn btn-primary" onclick="publishItem()"><i class="fa-solid fa-paper-plane"></i> Publicar artículo</button>
+    </div>
+    <div class="navbar">
+      <button class="nav-btn" onclick="go('s-home')"><i class="fa-solid fa-house"></i>Inicio</button>
+      <button class="nav-btn" onclick="go('s-groups')"><i class="fa-solid fa-users"></i>Grupos</button>
+      <button class="nav-btn active" onclick="go('s-publish')"><i class="fa-solid fa-plus"></i>Publicar</button>
+      <button class="nav-btn" onclick="go('s-chats')"><i class="fa-solid fa-comment-dots"></i>Chats</button>
+      <button class="nav-btn" onclick="go('s-profile')"><i class="fa-solid fa-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ── GROUPS ── -->
+  <div class="screen" id="s-groups">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <p class="topbar-title">Grupos</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'gt-trueke')">🔄 Trueque</div>
+        <div class="tab" onclick="switchTab(this,'gt-venta')">💰 Compra/Venta</div>
+      </div>
+      <div id="gt-trueke">
+        <div class="filter-row">
+          <span class="chip active" onclick="toggleChip(this)">Todos</span>
+          <span class="chip" onclick="toggleChip(this)">Zapopan</span>
+          <span class="chip" onclick="toggleChip(this)">GDL Sur</span>
+          <span class="chip" onclick="toggleChip(this)">GDL Norte</span>
+          <span class="chip" onclick="toggleChip(this)">Tlaquepaque</span>
+        </div>
+        <div id="groups-trueke-list"></div>
+      </div>
+      <div id="gt-venta" style="display:none">
+        <div class="filter-row">
+          <span class="chip active" onclick="toggleChip(this)">Todos</span>
+          <span class="chip" onclick="toggleChip(this)">Zapopan</span>
+          <span class="chip" onclick="toggleChip(this)">GDL Sur</span>
+          <span class="chip" onclick="toggleChip(this)">GDL Norte</span>
+        </div>
+        <div id="groups-venta-list"></div>
+      </div>
+    </div>
+    <div class="navbar">
+      <button class="nav-btn" onclick="go('s-home')"><i class="fa-solid fa-house"></i>Inicio</button>
+      <button class="nav-btn active" onclick="go('s-groups')"><i class="fa-solid fa-users"></i>Grupos</button>
+      <button class="nav-btn" onclick="go('s-publish')"><i class="fa-solid fa-plus"></i>Publicar</button>
+      <button class="nav-btn" onclick="go('s-chats')"><i class="fa-solid fa-comment-dots"></i>Chats</button>
+      <button class="nav-btn" onclick="go('s-profile')"><i class="fa-solid fa-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ── GROUP CHAT ── -->
+  <div class="screen" id="s-groupchat">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-groups')"><i class="fa-solid fa-arrow-left"></i></button>
+        <div style="flex:1">
+          <p class="topbar-title" id="gc-title">Grupo</p>
+          <p class="topbar-sub" id="gc-sub">miembros · Moderado</p>
+        </div>
+        <button class="topbar-icon" aria-label="Info"><i class="fa-solid fa-info"></i></button>
+      </div>
+    </div>
+    <div class="alert alert-amber" style="margin:8px 14px 0;border-radius:var(--radius-sm)"><i class="fa-solid fa-shield-halved"></i>Grupo moderado. Lenguaje ofensivo es filtrado automáticamente.</div>
+    <div class="chat-messages" id="gc-messages"></div>
+    <div class="alert alert-blue" style="margin:0 14px 4px;font-size:11px"><i class="fa-solid fa-arrow-right"></i>Pide informes aquí. Luego abre chat privado para acordar el trato.</div>
+    <div class="chat-bar">
+      <input id="gc-input" placeholder="Escribe en el grupo..." onkeypress="if(event.key==='Enter')sendGroupMsg()">
+      <button class="send-btn" onclick="sendGroupMsg()" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- ── PRIVATE CHAT ── -->
+  <div class="screen" id="s-chat">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-chats')"><i class="fa-solid fa-arrow-left"></i></button>
+        <div style="flex:1">
+          <p class="topbar-title" id="chat-with">Usuario</p>
+          <p class="topbar-sub" id="chat-sub">Chat privado</p>
+        </div>
+        <button class="topbar-icon" aria-label="Opciones"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+      </div>
+    </div>
+    <div class="msg-counter" id="msg-counter">Mensajes: <b id="msg-n">3</b> / 10</div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-msg">
+        <div class="chat-avatar" style="background:var(--blue-light);color:var(--blue-dark);width:28px;height:28px;font-size:10px">MR</div>
+        <div class="bubble other">Hola! Sí tengo el libro disponible 📚</div>
+      </div>
+      <div class="chat-msg me">
+        <div class="bubble me">¿Estarías dispuesta a trocar por una mochila?</div>
+      </div>
+      <div class="chat-msg">
+        <div class="chat-avatar" style="background:var(--blue-light);color:var(--blue-dark);width:28px;height:28px;font-size:10px">MR</div>
+        <div class="bubble other">¡Sí! ¿Qué talla es la mochila?</div>
+      </div>
+    </div>
+    <div id="chat-limit-msg" class="alert alert-red" style="display:none;margin:0 12px 4px"><i class="fa-solid fa-lock"></i>Límite de 10 mensajes alcanzado. <a onclick="go('s-profile')" style="color:var(--red);font-weight:800;cursor:pointer">Activa Premium →</a></div>
+    <div class="chat-bar">
+      <input id="chat-input" placeholder="Escribe un mensaje..." onkeypress="if(event.key==='Enter')sendPrivMsg()">
+      <button class="send-btn" onclick="sendPrivMsg()" aria-label="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+  </div>
+
+  <!-- ── CHATS LIST ── -->
+  <div class="screen" id="s-chats">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <p class="topbar-title">Mis chats</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="group-row" onclick="openChat('maria_rx','MR','var(--blue-light)','var(--blue-dark)')">
+        <div class="avatar" style="width:44px;height:44px;background:var(--blue-light);color:var(--blue-dark);font-size:13px">MR</div>
+        <div class="group-info">
+          <p class="group-name">maria_rx</p>
+          <p class="group-last">¿De qué talla es la mochila? · <span class="badge badge-amber">7/10 msgs</span></p>
+        </div>
+        <span style="font-size:11px;color:var(--gray-500)">hace 2h</span>
+      </div>
+      <div class="group-row" onclick="openChat('carlos_t','CA','var(--green-light)','#1a6b40')">
+        <div class="avatar" style="width:44px;height:44px;background:var(--green-light);color:#1a6b40;font-size:13px">CA</div>
+        <div class="group-info">
+          <p class="group-name">carlos_t</p>
+          <p class="group-last">Listo, nos vemos el martes · <span class="badge badge-green">2/10 msgs</span></p>
+        </div>
+        <span style="font-size:11px;color:var(--gray-500)">ayer</span>
+      </div>
+      <div id="chats-firebase-list"></div>
+      <div class="alert alert-amber" style="margin-top:12px"><i class="fa-solid fa-lock"></i>Plan gratuito: <b>10 mensajes</b> por chat. Activa Premium para mensajes ilimitados.</div>
+    </div>
+    <div class="navbar">
+      <button class="nav-btn" onclick="go('s-home')"><i class="fa-solid fa-house"></i>Inicio</button>
+      <button class="nav-btn" onclick="go('s-groups')"><i class="fa-solid fa-users"></i>Grupos</button>
+      <button class="nav-btn" onclick="go('s-publish')"><i class="fa-solid fa-plus"></i>Publicar</button>
+      <button class="nav-btn active" onclick="go('s-chats')"><i class="fa-solid fa-comment-dots"></i>Chats</button>
+      <button class="nav-btn" onclick="go('s-profile')"><i class="fa-solid fa-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ── PROFILE ── -->
+  <div class="screen" id="s-profile">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <p class="topbar-title">Mi perfil</p>
+        <button class="topbar-icon" onclick="logout()" aria-label="Cerrar sesión" title="Cerrar sesión"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </div>
+    <div class="content">
+      <div style="text-align:center;margin-bottom:18px">
+        <div class="avatar" style="width:72px;height:72px;background:var(--blue-light);color:var(--blue-dark);font-size:22px;margin:0 auto 10px" id="prof-avatar">?</div>
+        <p style="font-size:17px;font-weight:800;color:var(--gray-900)" id="prof-username">usuario</p>
+        <p style="font-size:12px;color:var(--gray-500);margin-top:3px">⭐ 4.9 · 8 trueques · 3 ventas</p>
+        <span class="badge badge-green" style="margin-top:6px" id="prof-verified">Credencial pendiente</span>
+      </div>
+      <div class="card">
+        <p class="section-title" style="margin-bottom:8px">Datos escolares</p>
+        <table style="width:100%;font-size:13px;border-collapse:collapse">
+          <tr><td style="color:var(--gray-500);padding:5px 0;font-weight:600">Campus</td><td style="text-align:right;font-weight:700" id="prof-campus">—</td></tr>
+          <tr><td style="color:var(--gray-500);padding:5px 0;font-weight:600">Modalidad</td><td style="text-align:right;font-weight:700" id="prof-modalidad">—</td></tr>
+          <tr><td style="color:var(--gray-500);padding:5px 0;font-weight:600">Ciclo</td><td style="text-align:right;font-weight:700" id="prof-ciclo">—</td></tr>
+          <tr><td style="color:var(--gray-500);padding:5px 0;font-weight:600">Edad</td><td style="text-align:right;font-weight:700" id="prof-edad">—</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <p class="section-title" style="margin-bottom:8px">Plan actual</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:15px;font-weight:800" id="prof-plan">Gratuito</span>
+          <button class="btn-sm btn-sm-blue" onclick="alert('Próximamente: Plan Premium $29/mes')">Premium $29/mes</button>
+        </div>
+        <p style="font-size:12px;color:var(--gray-500)">Publicaciones: <b id="prof-pub-count">0</b>/4 usadas · Chats: 10 msgs máx por conversación</p>
+      </div>
+      <button class="btn btn-secondary" style="border-color:var(--gray-300);color:var(--gray-700)" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
+    </div>
+    <div class="navbar">
+      <button class="nav-btn" onclick="go('s-home')"><i class="fa-solid fa-house"></i>Inicio</button>
+      <button class="nav-btn" onclick="go('s-groups')"><i class="fa-solid fa-users"></i>Grupos</button>
+      <button class="nav-btn" onclick="go('s-publish')"><i class="fa-solid fa-plus"></i>Publicar</button>
+      <button class="nav-btn" onclick="go('s-chats')"><i class="fa-solid fa-comment-dots"></i>Chats</button>
+      <button class="nav-btn active" onclick="go('s-profile')"><i class="fa-solid fa-user"></i>Perfil</button>
+    </div>
+  </div>
+
+  <!-- ── SEARCH ── -->
+  <div class="screen" id="s-search">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <button class="topbar-back" onclick="go('s-home')"><i class="fa-solid fa-arrow-left"></i></button>
+        <input id="search-input" placeholder="Buscar artículos..." style="flex:1;background:rgba(255,255,255,.2);border:none;border-radius:20px;padding:7px 14px;color:#fff;font-size:14px;font-family:var(--font-main)" oninput="doSearch(this.value)" autofocus>
+      </div>
+    </div>
+    <div class="content">
+      <p class="section-title">Resultados</p>
+      <div class="product-grid" id="search-results"></div>
+      <p id="search-empty" style="text-align:center;color:var(--gray-500);font-size:13px;margin-top:20px;display:none">No se encontraron artículos</p>
+    </div>
+  </div>
+
+</div><!-- end phone-frame -->
+
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- ADMIN PANEL                                            -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="admin-frame">
+  <div class="admin-top">
+    <i class="fa-solid fa-shield-halved" style="color:#7EC8F5;font-size:16px"></i>
+    <span class="admin-top-logo">Panel de Administración</span>
+    <span class="admin-top-sub">TruekeApp · Solo admin</span>
+  </div>
+
+  <!-- Admin Login -->
+  <div id="admin-login" style="padding:24px">
+    <div class="alert alert-red" style="margin-bottom:16px"><i class="fa-solid fa-lock"></i>Acceso restringido. Solo administradores autorizados.</div>
+    <div class="form-section">
+      <label class="form-label">Usuario admin</label>
+      <input class="form-input" id="admin-user" value="admin@truekeapp.mx">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Contraseña</label>
+      <div class="input-wrap">
+        <input class="form-input" type="password" id="admin-pw" value="admin123">
+        <button class="pw-toggle" onclick="togglePw('admin-pw',this)"><i class="fa-regular fa-eye"></i></button>
+      </div>
+    </div>
+    <div id="admin-err" class="alert alert-red" style="display:none"><i class="fa-solid fa-circle-exclamation"></i><span id="admin-err-msg"></span></div>
+    <button class="btn btn-primary" onclick="adminLogin()"><i class="fa-solid fa-shield-halved"></i> Acceder al panel</button>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-dash" style="display:none;flex:1;overflow-y:auto;padding:16px">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-n" id="a-users">0</div><div class="stat-l">USUARIOS REGISTRADOS</div></div>
+      <div class="stat-card"><div class="stat-n" id="a-pubs">0</div><div class="stat-l">PUBLICACIONES</div></div>
+      <div class="stat-card"><div class="stat-n" id="a-pending">0</div><div class="stat-l">PENDIENTES VERIFICAR</div></div>
+      <div class="stat-card"><div class="stat-n" id="a-reports">3</div><div class="stat-l">REPORTES</div></div>
+    </div>
+
+    <div class="tabs" style="margin-bottom:13px">
+      <div class="tab active" onclick="switchAdminTab(this,'at-users')">Usuarios</div>
+      <div class="tab" onclick="switchAdminTab(this,'at-pubs')">Publicaciones</div>
+      <div class="tab" onclick="switchAdminTab(this,'at-mod')">Moderación</div>
+    </div>
+
+    <!-- Users tab -->
+    <div id="at-users">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <p class="section-title" style="margin:0">Usuarios registrados</p>
+        <button class="btn-sm btn-sm-blue" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Exportar CSV</button>
+      </div>
+      <input class="form-input" placeholder="Buscar usuario..." style="margin-bottom:10px;font-size:13px" oninput="filterAdminUsers(this.value)">
+      <div id="admin-users-list">
+        <p style="color:var(--gray-500);font-size:13px;text-align:center;padding:20px">Conectando con Firebase...</p>
+      </div>
+    </div>
+
+    <!-- Publications tab -->
+    <div id="at-pubs" style="display:none">
+      <p class="section-title">Publicaciones activas</p>
+      <div id="admin-pubs-list">
+        <p style="color:var(--gray-500);font-size:13px;text-align:center;padding:20px">Cargando publicaciones...</p>
+      </div>
+    </div>
+
+    <!-- Moderation tab -->
+    <div id="at-mod" style="display:none">
+      <p class="section-title">Palabras bloqueadas</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="banned-words"></div>
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <input class="form-input" id="new-banned" placeholder="Agregar palabra..." style="font-size:13px">
+        <button class="btn-sm btn-sm-red" onclick="addBannedWord()">Agregar</button>
+      </div>
+      <div class="divider"></div>
+      <p class="section-title">Mensajes reportados</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div><p style="font-size:13px;font-weight:700">user_xyz — Grupo Zapopan</p><p style="font-size:12px;color:var(--gray-500)">Mensaje con lenguaje inapropiado</p></div>
+          <span class="badge badge-red">Nuevo</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-sm btn-sm-red" style="flex:1">Eliminar msg</button>
+          <button class="btn-sm btn-sm-ghost" style="flex:1;border:1.5px solid var(--blue);color:var(--blue)">Ignorar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+          <div><p style="font-size:13px;font-weight:700">alumno_test — Chat privado</p><p style="font-size:12px;color:var(--gray-500)">Palabras ofensivas filtradas × 3</p></div>
+          <span class="badge badge-amber">Revisar</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-sm btn-sm-red" style="flex:1">Suspender usuario</button>
+          <button class="btn-sm btn-sm-ghost" style="flex:1;border:1.5px solid var(--blue);color:var(--blue)">Ver historial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- end admin-frame -->
+
+</div><!-- end app-wrap -->
+
+<!-- Firebase status badge -->
+<div class="firebase-badge" id="fb-badge">
+  <div class="firebase-dot" id="fb-dot" style="background:#E08B1A"></div>
+  <span id="fb-status">Conectando Firebase...</span>
+</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+// ── FIREBASE CONFIG ──────────────────────────────────────────────────────────
+// INSTRUCCIONES: Reemplaza estos valores con los de tu proyecto Firebase
+// 1. Ve a console.firebase.google.com
+// 2. Crea un proyecto llamado "truekeapp"
+// 3. Agrega una app web
+// 4. Copia tu firebaseConfig aquí
+const firebaseConfig = {
+  apiKey: "AIzaSyAEbCDcLXfqRIZKsHlct4QtZZOcpIeYhuY",
+  authDomain: "truekeapp-52dfd.firebaseapp.com",
+  projectId: "truekeapp-52dfd",
+  storageBucket: "truekeapp-52dfd.firebasestorage.app",
+  messagingSenderId: "782943170666",
+  appId: "1:782943170666:web:ceaf564717bd5165271a13"
+};
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+let app, auth, db, storage;
+let currentUser = null;
+let currentUserData = null;
+let msgCount = 3;
+let selectedCat = 'libros';
+let bannedWords = ['tonto', 'idiota', 'estupido', 'maldito', 'groseria'];
+let pubImageFile = null;
+let credImageFile = null;
+
+// Demo products (shown when Firebase not configured)
+const demoProducts = [
+  { id:1, name:'Cálculo I — Stewart', cat:'libros', mode:'trueke', emoji:'📚', campus:'Zapopan', seller:'maria_rx', rating:'4.8', deals:'12', cambio:'mochila', desc:'Libro en buen estado, sin anotaciones. 5to sem UVM.' },
+  { id:2, name:'Teclado mecánico', cat:'gadgets', mode:'venta', emoji:'💻', price:'350', campus:'GDL Sur', seller:'carlos_t', rating:'4.6', deals:'8', desc:'Teclado mecánico switches azules, casi nuevo.' },
+  { id:3, name:'Sudadera talla M', cat:'ropa', mode:'trueke', emoji:'👕', campus:'Zapopan', seller:'sofi_uvm', rating:'5.0', deals:'5', cambio:'libro', desc:'Sudadera azul marino, talla M, buen estado.' },
+  { id:4, name:'Mochila deportiva', cat:'utiles', mode:'venta', emoji:'🎒', price:'180', campus:'GDL Norte', seller:'pepe_123', rating:'4.3', deals:'3', desc:'Mochila 25L, negra, un año de uso.' },
+  { id:5, name:'FIFA 24 PS4', cat:'juegos', mode:'ambas', emoji:'🎮', price:'250', campus:'Tlaquepaque', seller:'gamer_uvm', rating:'4.9', deals:'15', cambio:'juego', desc:'Juego completo, sin rayones.' },
+  { id:6, name:'Libros 3er Semestre', cat:'libros', mode:'trueke', emoji:'📖', campus:'Zapopan', seller:'ana_rx', rating:'4.7', deals:'6', cambio:'apuntes', desc:'Paquete completo de 3er semestre administración.' },
+];
+
+const groupsData = {
+  trueke: [
+    { name:'Trueque · Zapopan', members:142, last:'Ana: "Ofrezco sudadera por libro..."', color:'#E1F5EE', iconColor:'#0F6E56', icon:'🔄' },
+    { name:'Trueque · GDL Sur', members:98, last:'Luis: "Busco mochila, doy teclado"', color:'#E1F5EE', iconColor:'#0F6E56', icon:'🔄' },
+    { name:'Trueque · GDL Norte', members:74, last:'Sofía: "Libros 3er sem disponibles"', color:'#E1F5EE', iconColor:'#0F6E56', icon:'🔄' },
+    { name:'Trueque · Tlaquepaque', members:51, last:'Roberto: "Doy ropa talla L"', color:'#E1F5EE', iconColor:'#0F6E56', icon:'🔄' },
+  ],
+  venta: [
+    { name:'Compra/Venta · Zapopan', members:207, last:'Carlos: "Teclado mecánico $350"', color:'#E6F1FB', iconColor:'#185FA5', icon:'💰' },
+    { name:'Compra/Venta · GDL Sur', members:133, last:'Valeria: "Audífonos $200"', color:'#E6F1FB', iconColor:'#185FA5', icon:'💰' },
+    { name:'Compra/Venta · GDL Norte', members:89, last:'Miguel: "Libros seminuevos"', color:'#E6F1FB', iconColor:'#185FA5', icon:'💰' },
+  ]
+};
+
+// ── FIREBASE INIT ─────────────────────────────────────────────────────────────
+try {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
+
+  // Check if config is placeholder
+  if (firebaseConfig.apiKey === "REEMPLAZA_CON_TU_API_KEY") {
+    setFbStatus('demo', 'Modo Demo (Firebase no configurado)');
+    window._firebaseReady = false;
+  } else {
+    setFbStatus('connecting', 'Conectando...');
+    window._firebaseReady = true;
+  }
+
+  // Auth state observer
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      try {
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        if (userDoc.exists()) {
+          currentUserData = userDoc.data();
+          loadUserProfile();
+          loadProducts();
+          loadGroups();
+          go('s-home');
+        }
+      } catch(e) { console.log('Firestore read error:', e); }
+      setFbStatus('connected', 'Firebase conectado ✓');
+    } else {
+      currentUser = null;
+      currentUserData = null;
+    }
+  });
+
+} catch(e) {
+  setFbStatus('demo', 'Modo Demo activo');
+  window._firebaseReady = false;
+}
+
+// ── STATUS BADGE ──────────────────────────────────────────────────────────────
+function setFbStatus(state, msg) {
+  const dot = document.getElementById('fb-dot');
+  const label = document.getElementById('fb-status');
+  label.textContent = msg;
+  const colors = { connected:'#27A060', demo:'#E08B1A', connecting:'#E08B1A', error:'#D93025' };
+  dot.style.background = colors[state] || '#aaa';
+}
+window.setFbStatus = setFbStatus;
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+window.go = function(screenId) {
+  document.querySelectorAll('#userApp .screen').forEach(s => s.classList.remove('active'));
+  const s = document.getElementById(screenId);
+  if (s) s.classList.add('active');
+  // scroll to top
+  const content = s && s.querySelector('.content');
+  if (content) content.scrollTop = 0;
+};
+
+// ── TOGGLE PASSWORD ────────────────────────────────────────────────────────────
+window.togglePw = function(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  const isText = inp.type === 'text';
+  inp.type = isText ? 'password' : 'text';
+  btn.innerHTML = isText ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+};
+
+// ── REGISTER STEPS ────────────────────────────────────────────────────────────
+window.showStep = function(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById(`reg-step${i}`).style.display = i === n ? 'block' : 'none';
+    document.getElementById(`step-${i}`).classList.toggle('done', i <= n);
+  });
+};
+
+window.regStep1 = function() {
+  const user = document.getElementById('reg-user').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pw = document.getElementById('reg-pw').value;
+  const pw2 = document.getElementById('reg-pw2').value;
+  const errEl = document.getElementById('reg-err1');
+  const errMsg = document.getElementById('reg-err1-msg');
+
+  if (!user || user.length < 3) return showErr(errEl, errMsg, 'El nombre de usuario debe tener al menos 3 caracteres.');
+  if (!/^[\w_]+$/.test(user)) return showErr(errEl, errMsg, 'Solo letras, números y guión bajo.');
+  if (!email.includes('@')) return showErr(errEl, errMsg, 'Ingresa un correo válido.');
+  if (pw.length < 6) return showErr(errEl, errMsg, 'La contraseña debe tener al menos 6 caracteres.');
+  if (pw !== pw2) return showErr(errEl, errMsg, 'Las contraseñas no coinciden.');
+  errEl.style.display = 'none';
+  showStep(2);
+};
+
+window.regStep2 = function() {
+  const campus = document.getElementById('reg-campus').value;
+  const modalidad = document.getElementById('reg-modalidad').value;
+  const ciclo = document.getElementById('reg-ciclo').value;
+  const errEl = document.getElementById('reg-err2');
+  const errMsg = document.getElementById('reg-err2-msg');
+  if (!campus) return showErr(errEl, errMsg, 'Selecciona tu campus.');
+  if (!modalidad) return showErr(errEl, errMsg, 'Selecciona tu modalidad.');
+  if (!ciclo) return showErr(errEl, errMsg, 'Selecciona tu ciclo actual.');
+  errEl.style.display = 'none';
+  showStep(3);
+};
+
+window.updateCiclos = function() {
+  const mod = document.getElementById('reg-modalidad').value;
+  const sel = document.getElementById('reg-ciclo');
+  const options = {
+    semestral: ['1er Semestre','2do Semestre','3er Semestre','4to Semestre','5to Semestre','6to Semestre'],
+    cuatrimestral: ['1er Cuatrimestre','2do Cuatrimestre','3er Cuatrimestre','4to Cuatrimestre','5to Cuatrimestre'],
+    bimestral: ['1er Bimestre','2do Bimestre','3er Bimestre','4to Bimestre','5to Bimestre','6to Bimestre'],
+  };
+  sel.innerHTML = '<option value="">-- Selecciona ciclo --</option>';
+  (options[mod] || []).forEach(o => sel.innerHTML += `<option>${o}</option>`);
+};
+
+window.checkUsername = function(inp) {
+  const hint = document.getElementById('user-hint');
+  const valid = /^[\w_]*$/.test(inp.value);
+  hint.textContent = valid ? (inp.value.length >= 3 ? '✓ Disponible' : 'Mínimo 3 caracteres') : '✗ Solo letras, números y _';
+  hint.style.color = valid && inp.value.length >= 3 ? '#27A060' : '#E08B1A';
+};
+
+// ── REGISTER USER ─────────────────────────────────────────────────────────────
+window.registerUser = async function() {
+  const errEl = document.getElementById('reg-err3');
+  const errMsg = document.getElementById('reg-err3-msg');
+  const okEl = document.getElementById('reg-success');
+  const btn = document.getElementById('reg-final-btn');
+
+  const userData = {
+    username: document.getElementById('reg-user').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    campus: document.getElementById('reg-campus').value,
+    modalidad: document.getElementById('reg-modalidad').value,
+    ciclo: document.getElementById('reg-ciclo').value,
+    edad: document.getElementById('reg-edad').value,
+    plan: 'gratuito',
+    verified: false,
+    publicaciones: 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (!window._firebaseReady) {
+    // Demo mode
+    currentUserData = userData;
+    okEl.style.display = 'flex';
+    btn.textContent = 'Ir al inicio →';
+    btn.onclick = () => { loadProducts(); loadGroups(); loadUserProfile(); go('s-home'); };
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creando cuenta...';
+
+  try {
+    const pw = document.getElementById('reg-pw').value;
+    const cred = await createUserWithEmailAndPassword(auth, userData.email, pw);
+    
+    // Upload credential image if provided
+    let credUrl = '';
+    if (credImageFile) {
+      try {
+        const storageRef = ref(storage, `credenciales/${cred.user.uid}`);
+        await uploadBytes(storageRef, credImageFile);
+        credUrl = await getDownloadURL(storageRef);
+      } catch(e) { console.log('Storage error (needs config):', e); }
+    }
+
+    await setDoc(doc(db, 'users', cred.user.uid), { ...userData, credencialUrl: credUrl });
+    currentUser = cred.user;
+    currentUserData = userData;
+
+    okEl.style.display = 'flex';
+    errEl.style.display = 'none';
+    setFbStatus('connected', 'Firebase conectado ✓');
+
+    setTimeout(() => { loadProducts(); loadGroups(); loadUserProfile(); go('s-home'); }, 2000);
+
+  } catch(e) {
+    const msgs = {
+      'auth/email-already-in-use': 'Este correo ya está registrado.',
+      'auth/invalid-email': 'Correo no válido.',
+      'auth/weak-password': 'La contraseña es muy débil.',
+    };
+    showErr(errEl, errMsg, msgs[e.code] || 'Error al crear la cuenta. Intenta de nuevo.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-user-check"></i> Crear cuenta';
+  }
+};
+
+// ── LOGIN ─────────────────────────────────────────────────────────────────────
+window.loginUser = async function() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw = document.getElementById('login-pw').value;
+  const errEl = document.getElementById('login-error');
+  const errMsg = document.getElementById('login-err-msg');
+  const btn = document.getElementById('login-btn');
+
+  if (!email || !pw) return showErr(errEl, errMsg, 'Ingresa tu correo y contraseña.');
+
+  if (!window._firebaseReady) return demoLogin();
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Iniciando sesión...';
+
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    errEl.style.display = 'none';
+    setFbStatus('connected', 'Firebase conectado ✓');
+  } catch(e) {
+    const msgs = {
+      'auth/user-not-found': 'No existe una cuenta con este correo.',
+      'auth/wrong-password': 'Contraseña incorrecta.',
+      'auth/invalid-email': 'Correo no válido.',
+      'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+    };
+    showErr(errEl, errMsg, msgs[e.code] || 'Error al iniciar sesión.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Iniciar sesión';
+  }
+};
+
+window.demoLogin = function() {
+  currentUserData = {
+    username: 'demo_user',
+    campus: 'Zapopan',
+    modalidad: 'semestral',
+    ciclo: '3er Semestre',
+    edad: 'mayor',
+    plan: 'gratuito',
+    verified: true,
+    publicaciones: 1,
+  };
+  loadProducts();
+  loadGroups();
+  loadUserProfile();
+  go('s-home');
+};
+
+window.logout = async function() {
+  if (window._firebaseReady && auth) {
+    try { await signOut(auth); } catch(e) {}
+  }
+  currentUser = null;
+  currentUserData = null;
+  go('s-login');
+};
+
+// ── LOAD PROFILE ─────────────────────────────────────────────────────────────
+function loadUserProfile() {
+  if (!currentUserData) return;
+  const d = currentUserData;
+  const initials = (d.username || 'U').substring(0,2).toUpperCase();
+  document.getElementById('prof-avatar').textContent = initials;
+  document.getElementById('prof-username').textContent = d.username || '—';
+  document.getElementById('prof-campus').textContent = d.campus || '—';
+  document.getElementById('prof-modalidad').textContent = d.modalidad || '—';
+  document.getElementById('prof-ciclo').textContent = d.ciclo || '—';
+  document.getElementById('prof-edad').textContent = d.edad === 'mayor' ? 'Mayor de edad ✓' : 'Menor de edad';
+  document.getElementById('prof-pub-count').textContent = d.publicaciones || 0;
+  document.getElementById('prof-verified').textContent = d.verified ? '✓ Credencial verificada' : 'Credencial pendiente';
+  document.getElementById('prof-verified').className = d.verified ? 'badge badge-green' : 'badge badge-amber';
+  const label = document.getElementById('home-campus-label');
+  if (label) label.textContent = `${d.campus || 'Campus'} · ${d.ciclo || 'Ciclo'}`;
+}
+
+// ── LOAD PRODUCTS ─────────────────────────────────────────────────────────────
+async function loadProducts(filter = 'all') {
+  const grid = document.getElementById('products-grid');
+  let products = demoProducts;
+
+  if (window._firebaseReady && db) {
+    try {
+      const snap = await getDocs(collection(db, 'publicaciones'));
+      if (!snap.empty) {
+        products = snap.docs.map(d => ({id: d.id, ...d.data()}));
+      }
+    } catch(e) { console.log('Using demo products'); }
+  }
+
+  const filtered = filter === 'all' ? products : products.filter(p => p.cat === filter || p.mode === filter);
+  grid.innerHTML = filtered.map(p => `
+    <div class="product-card" onclick="openProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+      <div class="product-img" style="background:${p.mode==='trueke'?'#E1F5EE':p.mode==='venta'?'#E6F1FB':'#FAEEDA'}">${p.emoji||'📦'}</div>
+      <div class="product-body">
+        <div class="product-name">${p.name}</div>
+        <div class="product-meta" style="margin-top:3px">
+          ${p.mode==='trueke' ? '<span class="badge badge-green">🔄 Trueque</span>' : p.mode==='venta' ? `<span class="badge badge-blue">💰 $${p.price}</span>` : '<span class="badge badge-amber">🔄💰 Ambas</span>'}
+        </div>
+        <div class="product-meta" style="margin-top:3px">${p.campus||''}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Update admin pubs
+  document.getElementById('a-pubs').textContent = products.length;
+}
+
+window.filterHome = function(el, filter) {
+  document.querySelectorAll('#home-filters .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  loadProducts(filter);
+};
+
+window.doSearch = function(q) {
+  const results = demoProducts.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || (p.cat||'').includes(q.toLowerCase()));
+  const grid = document.getElementById('search-results');
+  const empty = document.getElementById('search-empty');
+  if (!q) { grid.innerHTML = ''; empty.style.display = 'none'; return; }
+  empty.style.display = results.length ? 'none' : 'block';
+  grid.innerHTML = results.map(p => `
+    <div class="product-card" onclick="openProduct(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+      <div class="product-img" style="background:#E1F5EE">${p.emoji||'📦'}</div>
+      <div class="product-body"><div class="product-name">${p.name}</div><div class="product-meta">${p.campus||''}</div></div>
+    </div>
+  `).join('');
+};
+
+// ── OPEN PRODUCT ──────────────────────────────────────────────────────────────
+window.openProduct = function(p) {
+  document.getElementById('detail-title').textContent = p.name;
+  document.getElementById('detail-name').textContent = p.name;
+  document.getElementById('detail-img').textContent = p.emoji || '📦';
+  document.getElementById('detail-img').style.background = p.mode==='trueke' ? '#E1F5EE' : '#E6F1FB';
+  document.getElementById('detail-desc').textContent = p.desc || '';
+  const badge = document.getElementById('detail-badge');
+  if (p.mode === 'trueke') { badge.className = 'badge badge-green'; badge.textContent = '🔄 Trueque'; }
+  else if (p.mode === 'venta') { badge.className = 'badge badge-blue'; badge.textContent = `💰 $${p.price}`; }
+  else { badge.className = 'badge badge-amber'; badge.textContent = '🔄💰 Ambas'; }
+  const tags = document.getElementById('detail-tags');
+  tags.innerHTML = `<span class="badge badge-blue"><i class="fa-solid fa-location-dot"></i> ${p.campus||'Campus'}</span>`;
+  if (p.cambio) tags.innerHTML += `<span class="badge badge-amber">Busca: ${p.cambio}</span>`;
+  document.getElementById('detail-seller').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="width:38px;height:38px;background:var(--blue-light);color:var(--blue-dark);font-size:12px">${(p.seller||'?').substring(0,2).toUpperCase()}</div>
+      <div><p style="font-size:13px;font-weight:700">${p.seller||'usuario'}</p><p style="font-size:11px;color:var(--gray-500)">⭐ ${p.rating||'4.5'} · ${p.deals||'0'} tratos</p></div>
+      <button class="btn-sm btn-sm-blue" style="margin-left:auto" onclick="go('s-chat')">Chat</button>
+    </div>`;
+  go('s-product');
+};
+
+window.shareProduct = function() { alert('¡Enlace copiado! Comparte este artículo con tus compañeros.'); };
+
+// ── GROUPS ────────────────────────────────────────────────────────────────────
+function loadGroups() {
+  const truekeList = document.getElementById('groups-trueke-list');
+  const ventaList = document.getElementById('groups-venta-list');
+  truekeList.innerHTML = groupsData.trueke.map(g => `
+    <div class="group-row" onclick="openGroup('${g.name}','${g.members} miembros · Moderado')">
+      <div class="group-icon" style="background:${g.color}">${g.icon}</div>
+      <div class="group-info"><p class="group-name">${g.name}</p><p class="group-last">${g.last}</p></div>
+      <span class="badge badge-green">${g.members}</span>
+    </div>`).join('');
+  ventaList.innerHTML = groupsData.venta.map(g => `
+    <div class="group-row" onclick="openGroup('${g.name}','${g.members} miembros · Moderado')">
+      <div class="group-icon" style="background:${g.color}">${g.icon}</div>
+      <div class="group-info"><p class="group-name">${g.name}</p><p class="group-last">${g.last}</p></div>
+      <span class="badge badge-blue">${g.members}</span>
+    </div>`).join('');
+}
+
+window.openGroup = function(name, sub) {
+  document.getElementById('gc-title').textContent = name;
+  document.getElementById('gc-sub').textContent = sub;
+  const msgs = document.getElementById('gc-messages');
+  msgs.innerHTML = `
+    <div class="chat-msg"><div class="chat-avatar" style="width:28px;height:28px;background:#EAF3DE;color:#27500A;font-size:9px">AN</div><div><p style="font-size:10px;color:var(--gray-500);margin-bottom:2px">Ana · Zapopan</p><div class="bubble other">Ofrezco sudadera talla M por libro de química 📚</div></div></div>
+    <div class="chat-msg"><div class="chat-avatar" style="width:28px;height:28px;background:#EEEDFE;color:#3C3489;font-size:9px">LU</div><div><p style="font-size:10px;color:var(--gray-500);margin-bottom:2px">Luis · Zapopan</p><div class="bubble other">Yo tengo química! Te mando MP 👋</div></div></div>
+    <div class="chat-msg"><div class="chat-avatar" style="width:28px;height:28px;background:#FAECE7;color:#712B13;font-size:9px">SO</div><div><p style="font-size:10px;color:var(--gray-500);margin-bottom:2px">Sofía · GDL Sur</p><div class="bubble other">¿Alguien tiene libros de 3er semestre urgente? 🙏</div></div></div>
+    <div style="text-align:center;margin:8px 0"><button style="font-size:11px;padding:5px 14px;background:var(--blue-light);color:var(--blue-dark);border:none;border-radius:20px;cursor:pointer;font-weight:700" onclick="go('s-chat')">💬 Abrir chat privado →</button></div>
+  `;
+  go('s-groupchat');
+};
+
+// ── GROUP CHAT SEND ───────────────────────────────────────────────────────────
+window.sendGroupMsg = function() {
+  const inp = document.getElementById('gc-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const filtered = filterBannedWords(text);
+  const msgs = document.getElementById('gc-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg me';
+  div.innerHTML = `<div class="bubble me">${filtered}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  inp.value = '';
+  if (window._firebaseReady && db) {
+    const title = document.getElementById('gc-title').textContent;
+    addDoc(collection(db, 'groupMessages'), { group: title, text: filtered, user: currentUserData?.username || 'demo', createdAt: serverTimestamp() }).catch(() => {});
+  }
+};
+
+// ── PRIVATE CHAT SEND ─────────────────────────────────────────────────────────
+window.sendPrivMsg = function() {
+  if (msgCount >= 10) {
+    document.getElementById('chat-limit-msg').style.display = 'flex';
+    return;
+  }
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const filtered = filterBannedWords(text);
+  msgCount++;
+  document.getElementById('msg-n').textContent = msgCount;
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg me';
+  div.innerHTML = `<div class="bubble me">${filtered}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  inp.value = '';
+  if (msgCount >= 10) document.getElementById('chat-limit-msg').style.display = 'flex';
+};
+
+window.openChat = function(username, initials, bg, color) {
+  document.getElementById('chat-with').textContent = username;
+  document.getElementById('chat-sub').textContent = 'Chat privado · Campus';
+  msgCount = Math.floor(Math.random() * 5) + 1;
+  document.getElementById('msg-n').textContent = msgCount;
+  document.getElementById('chat-limit-msg').style.display = 'none';
+  go('s-chat');
+};
+
+// ── PUBLISH ───────────────────────────────────────────────────────────────────
+window.selCat = function(el, cat) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedCat = cat;
+};
+
+window.togglePrice = function() {
+  const mode = document.getElementById('pub-mode').value;
+  const priceField = document.getElementById('price-field');
+  const cambioField = document.getElementById('cambio-field');
+  priceField.style.display = (mode === 'venta' || mode === 'ambas') ? 'block' : 'none';
+  cambioField.style.display = (mode === 'trueke' || mode === 'ambas') ? 'block' : 'none';
+};
+
+window.handlePubImg = function(e) {
+  pubImageFile = e.target.files[0];
+  if (pubImageFile) document.getElementById('pub-img-label').textContent = `✓ ${pubImageFile.name}`;
+};
+
+window.publishItem = async function() {
+  const name = document.getElementById('pub-name').value.trim();
+  const desc = document.getElementById('pub-desc').value.trim();
+  const mode = document.getElementById('pub-mode').value;
+  const price = document.getElementById('pub-price').value;
+  const cambio = document.getElementById('pub-cambio').value.trim();
+  const estado = document.getElementById('pub-estado').value;
+  const errEl = document.getElementById('pub-err');
+  const errMsg = document.getElementById('pub-err-msg');
+  const okEl = document.getElementById('pub-ok');
+
+  if (!name) return showErr(errEl, errMsg, 'Escribe el nombre del artículo.');
+  if (currentUserData && currentUserData.publicaciones >= 4) return showErr(errEl, errMsg, 'Alcanzaste el límite de 4 publicaciones del plan gratuito.');
+
+  const item = {
+    name, desc, mode, cat: selectedCat, estado,
+    price: price || null, cambio: cambio || null,
+    campus: currentUserData?.campus || 'Zapopan',
+    seller: currentUserData?.username || 'demo_user',
+    emoji: {libros:'📚', ropa:'👕', gadgets:'💻', utiles:'🎒', juegos:'🎮', otro:'📦'}[selectedCat] || '📦',
+    createdAt: new Date().toISOString(),
+    rating: '5.0', deals: '0',
+  };
+
+  if (window._firebaseReady && db && currentUser) {
+    try {
+      await addDoc(collection(db, 'publicaciones'), { ...item, userId: currentUser.uid });
+      await updateDoc(doc(db, 'users', currentUser.uid), { publicaciones: (currentUserData.publicaciones || 0) + 1 });
+      currentUserData.publicaciones = (currentUserData.publicaciones || 0) + 1;
+    } catch(e) { console.log('Publish error:', e); }
+  }
+
+  demoProducts.unshift({ ...item, id: Date.now() });
+  if (currentUserData) currentUserData.publicaciones = (currentUserData.publicaciones || 0) + 1;
+  document.getElementById('prof-pub-count').textContent = currentUserData?.publicaciones || 1;
+
+  okEl.style.display = 'flex';
+  errEl.style.display = 'none';
+  document.getElementById('pub-name').value = '';
+  document.getElementById('pub-desc').value = '';
+  loadProducts();
+  setTimeout(() => { okEl.style.display = 'none'; go('s-home'); }, 1800);
+};
+
+// ── MODERATION ────────────────────────────────────────────────────────────────
+function filterBannedWords(text) {
+  let result = text;
+  bannedWords.forEach(w => {
+    const re = new RegExp(w, 'gi');
+    result = result.replace(re, '***');
+  });
+  return result;
+}
+
+// ── UPLOAD HANDLERS ───────────────────────────────────────────────────────────
+window.triggerUpload = () => document.getElementById('cred-file').click();
+window.handleCredUpload = function(e) {
+  credImageFile = e.target.files[0];
+  if (credImageFile) {
+    document.getElementById('upload-label').textContent = `✓ ${credImageFile.name}`;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('cred-img').src = ev.target.result;
+      document.getElementById('cred-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(credImageFile);
+  }
+};
+
+// ── CHIPS / TABS ──────────────────────────────────────────────────────────────
+window.toggleChip = function(el) {
+  el.closest('.filter-row').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+};
+
+window.switchTab = function(el, tabId) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const parent = el.closest('.screen') || el.closest('#admin-dash');
+  ['gt-trueke','gt-venta','at-users','at-pubs','at-mod'].forEach(id => {
+    const el2 = document.getElementById(id);
+    if (el2) el2.style.display = 'none';
+  });
+  const target = document.getElementById(tabId);
+  if (target) target.style.display = 'block';
+};
+
+// ── ERROR HELPER ──────────────────────────────────────────────────────────────
+function showErr(el, msgEl, msg) {
+  el.style.display = 'flex';
+  if (msgEl) msgEl.textContent = msg;
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+window.adminLogin = async function() {
+  const user = document.getElementById('admin-user').value;
+  const pw = document.getElementById('admin-pw').value;
+  const errEl = document.getElementById('admin-err');
+  const errMsg = document.getElementById('admin-err-msg');
+
+  // Demo admin credentials
+  if (user === 'admin@truekeapp.mx' && pw === 'admin123') {
+    document.getElementById('admin-login').style.display = 'none';
+    document.getElementById('admin-dash').style.display = 'block';
+    loadAdminData();
+    return;
+  }
+
+  if (window._firebaseReady && auth) {
+    try {
+      await signInWithEmailAndPassword(auth, user, pw);
+      document.getElementById('admin-login').style.display = 'none';
+      document.getElementById('admin-dash').style.display = 'block';
+      loadAdminData();
+      return;
+    } catch(e) {}
+  }
+  showErr(errEl, errMsg, 'Credenciales incorrectas.');
+};
+
+async function loadAdminData() {
+  let users = [];
+  if (window._firebaseReady && db) {
+    try {
+      const snap = await getDocs(collection(db, 'users'));
+      users = snap.docs.map(d => ({id:d.id, ...d.data()}));
+    } catch(e) {}
+  }
+  // Add demo users if empty
+  if (users.length === 0) {
+    users = [
+      { username:'demo_user', campus:'Zapopan', ciclo:'3er Semestre', edad:'mayor', verified:true, plan:'gratuito', email:'demo@uvm.edu.mx', createdAt: new Date().toISOString() },
+      { username:'maria_rx', campus:'Zapopan', ciclo:'5to Semestre', edad:'mayor', verified:true, plan:'gratuito', email:'maria@uvm.edu.mx', createdAt: new Date().toISOString() },
+      { username:'carlos_t', campus:'GDL Sur', ciclo:'2do Semestre', edad:'menor', verified:false, plan:'gratuito', email:'carlos@uvm.edu.mx', createdAt: new Date().toISOString() },
+    ];
+  }
+  window._adminUsers = users;
+  document.getElementById('a-users').textContent = users.length;
+  document.getElementById('a-pending').textContent = users.filter(u => !u.verified).length;
+  renderAdminUsers(users);
+
+  // Pubs
+  const pubList = document.getElementById('admin-pubs-list');
+  pubList.innerHTML = demoProducts.slice(0,4).map(p => `
+    <div class="card" style="padding:10px;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:22px">${p.emoji}</span>
+        <div style="flex:1"><p style="font-size:13px;font-weight:700">${p.name}</p><p style="font-size:11px;color:var(--gray-500)">${p.seller} · ${p.campus}</p></div>
+        <span class="badge ${p.mode==='trueke'?'badge-green':'badge-blue'}">${p.mode}</span>
+        <button class="btn-sm btn-sm-red" style="font-size:10px;padding:4px 8px">Eliminar</button>
+      </div>
+    </div>`).join('');
+
+  renderBannedWords();
+}
+
+function renderAdminUsers(users) {
+  const list = document.getElementById('admin-users-list');
+  list.innerHTML = users.map(u => `
+    <div class="user-item">
+      <div class="avatar" style="width:36px;height:36px;background:var(--blue-light);color:var(--blue-dark);font-size:11px;flex-shrink:0">${(u.username||'?').substring(0,2).toUpperCase()}</div>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:12px;font-weight:700;color:var(--gray-900)">${u.username}</p>
+        <p style="font-size:10px;color:var(--gray-500)">${u.campus} · ${u.ciclo} · ${u.edad==='mayor'?'Mayor':'Menor'}</p>
+      </div>
+      <div class="user-actions">
+        <span class="badge ${u.verified?'badge-green':'badge-amber'}">${u.verified?'✓':'Pendiente'}</span>
+        ${!u.verified ? `<button class="btn-sm btn-sm-green" style="font-size:10px;padding:3px 7px" onclick="verifyUser('${u.username}')">Aprobar</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+window.filterAdminUsers = function(q) {
+  const users = (window._adminUsers || []).filter(u => u.username?.includes(q) || u.campus?.includes(q));
+  renderAdminUsers(users);
+};
+
+window.verifyUser = function(username) {
+  if (window._adminUsers) {
+    const u = window._adminUsers.find(u => u.username === username);
+    if (u) { u.verified = true; }
+    renderAdminUsers(window._adminUsers);
+    document.getElementById('a-pending').textContent = window._adminUsers.filter(u => !u.verified).length;
+  }
+};
+
+window.exportCSV = function() {
+  const users = window._adminUsers || [];
+  const rows = [['username','email','campus','ciclo','modalidad','edad','verified','plan','createdAt']];
+  users.forEach(u => rows.push([u.username,u.email,u.campus,u.ciclo,u.modalidad,u.edad,u.verified,u.plan,u.createdAt]));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'truekeapp_usuarios.csv';
+  a.click();
+};
+
+function renderBannedWords() {
+  const container = document.getElementById('banned-words');
+  container.innerHTML = bannedWords.map(w => `
+    <span class="badge badge-red">${w} <button onclick="removeBanned('${w}')" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:2px;font-size:11px">×</button></span>
+  `).join('');
+}
+window.removeBanned = function(w) {
+  bannedWords = bannedWords.filter(b => b !== w);
+  renderBannedWords();
+};
+window.addBannedWord = function() {
+  const inp = document.getElementById('new-banned');
+  const word = inp.value.trim().toLowerCase();
+  if (word && !bannedWords.includes(word)) { bannedWords.push(word); renderBannedWords(); }
+  inp.value = '';
+};
+
+window.switchAdminTab = function(el, tabId) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['at-users','at-pubs','at-mod'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById(tabId).style.display = 'block';
+};
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+loadGroups();
+</script>
+</body>
+</html>
